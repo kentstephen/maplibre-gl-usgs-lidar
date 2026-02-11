@@ -136,7 +136,11 @@ export class UsgsLidarControl implements IControl {
     this._panel = this._createPanel();
     this._mapContainer.appendChild(this._panel);
 
-    // Initialize components after map style is ready
+    // Initialize components after map style is ready.
+    // When addControl() is called inside a map 'load' callback,
+    // isStyleLoaded() can return false even though the style IS loaded
+    // (the 'style.load' event already fired). Use 'idle' as a fallback
+    // since it fires after the map finishes its first render.
     const initWhenReady = () => {
       if (!this._initialized) this._initComponents();
     };
@@ -144,6 +148,8 @@ export class UsgsLidarControl implements IControl {
       initWhenReady();
     } else {
       map.once('style.load', initWhenReady);
+      map.once('load', initWhenReady);
+      map.once('idle', initWhenReady);
     }
 
     this._setupEventListeners();
